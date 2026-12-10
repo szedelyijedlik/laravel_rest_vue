@@ -21,7 +21,6 @@ A backend és a frontend **külön-külön is használható**, nem szükséges �
 │   ├── config/
 │   ├── database/
 │   ├── public/
-│   ├── resources/
 │   ├── routes/
 │   ├── storage/
 │   ├── tests/
@@ -117,7 +116,13 @@ Dokumentáció generálása:
 php artisan scribe:generate
 ```
 
-A pontos dokumentációs URL a Scribe konfigurációjától függ.
+Alapértelmezetten a dokumentáció itt érhető el:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+A generáláshoz futó (migrált) adatbázis szükséges, mert a Scribe tranzakcióban hívja meg a végpontokat.
 
 A konfiguráció itt található:
 
@@ -152,6 +157,12 @@ cd frontend_vue
 npm install
 ```
 
+Hozd létre a saját `.env` fájlodat (benne a `VITE_API_URL`):
+
+```bash
+cp .env.example .env
+```
+
 ## Frontend indítása
 
 ```bash
@@ -172,35 +183,33 @@ címen indítja el a fejlesztői szervert.
 
 Az Axios használható a Laravel vagy bármilyen más REST API elérésére.
 
-Példa:
+Előre beállított kliens: `frontend_vue/src/api.ts`
 
 ```ts
 import axios from 'axios'
 
 const api = axios.create({
-    baseURL: 'http://127.0.0.1:8000/api',
-    headers: {
-        Accept: 'application/json',
-    },
+  baseURL: import.meta.env.VITE_API_URL,
+  headers: {
+    Accept: 'application/json',
+  },
 })
 
 export default api
 ```
 
-Éles projektnél az API URL-t célszerű environment változóként megadni.
-
-Például:
+Az API URL-t a `frontend_vue/.env` fájlban kell megadni (minta: `.env.example`):
 
 ```env
 VITE_API_URL=http://127.0.0.1:8000/api
 ```
 
-Használata:
+Használata egy komponensben:
 
 ```ts
-const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL,
-})
+import api from '../api' // pl. src/components/ alól
+
+const { data } = await api.get('/user')
 ```
 
 ---
@@ -335,13 +344,13 @@ frontend_vue/package-lock.json
 
 ### Laravel backend
 
-- PHP
-- Composer
-- Laravel által támogatott adatbázis
+- PHP 8.3 vagy újabb
+- Composer 2
+- Laravel által támogatott adatbázis (alapértelmezetten SQLite)
 
 ### Vue frontend
 
-- Node.js
+- Node.js 20.19+ vagy 22.12+
 - npm
 
 ---
@@ -364,6 +373,7 @@ php artisan serve
 ```bash
 cd frontend_vue
 npm install
+cp .env.example .env
 npm run dev
 ```
 
